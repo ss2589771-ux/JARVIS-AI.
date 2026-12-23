@@ -19,6 +19,9 @@ jobs:
           f=$(find . -name 'settings.gradle.kts' -print -quit)
           if [ -z "$f" ]; then echo "settings.gradle.kts not found"; exit 1; fi
           echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
+      - name: Fix missing import
+        working-directory: ${{ steps.find.outputs.dir }}
+        run: sed -i '/^import android.os.Bundle/a import androidx.activity.compose.setContent' app/src/main/java/com/jarvis/ai/MainActivity.kt
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
