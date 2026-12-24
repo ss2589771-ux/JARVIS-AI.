@@ -1,0 +1,32 @@
+name: Build JARVIS APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -o JARVIS_Android_Studio_Project.zip
+      - name: Fix known problems
+        working-directory: JARVIS_Android_Studio
+        run: |
+          sed -i '/org.jetbrains.kotlin.android/d' app/build.gradle.kts
+          sed -i 's/gemini-2.5-flash/gemini-3.8-flash/g' app/src/main/java/com/egoisteboy/jarvis/MainActivity.kt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+      - name: Build APK
+        working-directory: JARVIS_Android_Studio
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-apk
+          path: JARVIS_Android_Studio/app/build/outputs/apk/debug/app-debug.apk
