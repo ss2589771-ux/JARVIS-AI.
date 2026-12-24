@@ -1,4 +1,4 @@
-name: Build JARVIS APK v2
+name: Build JARVIS APK v3
 on:
   workflow_dispatch:
   push:
@@ -13,8 +13,10 @@ jobs:
       - name: Fix known problems
         working-directory: JARVIS_Android_Studio
         run: |
+          F=app/src/main/java/com/egoisteboy/jarvis/MainActivity.kt
           sed -i '/org.jetbrains.kotlin.android/d' app/build.gradle.kts
-          sed -i 's/gemini-2.5-flash/gemini-3.8-flash/g' app/src/main/java/com/egoisteboy/jarvis/MainActivity.kt
+          sed -i 's/gemini-2.5-flash/gemini-3.8-flash/g' $F
+          sed -i 's/Card(modifier.height(62.dp), onClick = onClick,/Card(onClick = onClick, modifier = modifier.height(62.dp),/' $F
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -24,7 +26,7 @@ jobs:
           gradle-version: '9.6.0'
       - name: Build APK
         working-directory: JARVIS_Android_Studio
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: jarvis-apk
