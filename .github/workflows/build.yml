@@ -1,4 +1,4 @@
-name: Build JARVIS APK
+name: Build JARVIS APK v2
 on:
   workflow_dispatch:
   push:
@@ -19,13 +19,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
       - name: Build APK
         working-directory: JARVIS_Android_Studio
-        run: gradle assembleDebug
+        run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: jarvis-apk
